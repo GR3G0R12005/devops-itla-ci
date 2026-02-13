@@ -1,0 +1,36 @@
+name: Notificación DevOps ITLA
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notificar:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v3
+      
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '9.0.x'
+      
+      - name: Restaurar dependencias
+        run: dotnet restore
+      
+      - name: Compilar proyecto
+        run: dotnet build --configuration Release --no-restore
+      
+      - name: Ejecutar programa
+        run: dotnet run --configuration Release --no-build
+      
+      - name: Enviar notificación a ntfy.sh
+        run: |
+          curl -H "Title: 🚀 Nuevo Push a Main - C#" \
+               -H "Priority: default" \
+               -H "Tags: github,devops,itla,csharp" \
+               -d "Se ha realizado un push al repositorio ${{ github.repository }} por ${{ github.actor }}. Commit: ${{ github.event.head_commit.message }}" \
+               https://ntfy.sh/devops-itla
